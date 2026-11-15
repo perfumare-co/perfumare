@@ -23,10 +23,15 @@
       </span>
     </button>
 
-    <a class="brand" href="#" aria-label="Perfumare, inicio">
+    <a class="brand" href="#inicio" aria-label="Perfumare, inicio">
       <span class="brand-name">Perfumare<em class="brand-perfumeria">perfumería</em></span>
       <span class="brand-tag">el aroma que cuenta tu historia</span>
     </a>
+
+    <nav class="nav-vistas" aria-label="Secciones">
+      <button class="nav-pill activo" data-vista="inicio" type="button">Inicio</button>
+      <button class="nav-pill" data-vista="catalogo" type="button">Catálogo</button>
+    </nav>
 
     <div class="searchbox" role="search">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-4.35-4.35M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -115,11 +120,72 @@
   <!-- ===== Contenido principal ===== -->
   <main class="layout">
 
-    <section class="hero">
-      <p class="hero-eyebrow">Perfumería</p>
-      <h1 class="hero-titulo">Perfumare</h1>
-      <p class="hero-tagline">El aroma que cuenta tu historia</p>
-      <p id="heroSub">Catálogo de fragancias listo para explorar.</p>
+    <!-- ============ VISTA INICIO (principal) ============ -->
+    <section class="vista" id="vistaInicio">
+      <div class="hero hero-home">
+        <p class="hero-eyebrow">Perfumería</p>
+        <h1 class="hero-titulo">Perfumare</h1>
+        <p class="hero-tagline">El aroma que cuenta tu historia</p>
+        <p class="hero-sub" id="heroSubHome">Fragancias inspiradas en las grandes casas perfumistas.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary btn-grande" id="btnIrCatalogo" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-4.35-4.35M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>Explorar el catálogo</span>
+          </button>
+          <a class="btn btn-ghost btn-grande" href="#cotizacion" id="btnIrComo">
+            ¿Cómo pedir?
+          </a>
+        </div>
+      </div>
+
+      <div class="pasos" id="cotizacion">
+        <article class="paso">
+          <span class="paso-num">1</span>
+          <h3>Explora</h3>
+          <p>Navega el catálogo y descubre fragancias por categoría, nombre o nota.</p>
+        </article>
+        <article class="paso">
+          <span class="paso-num">2</span>
+          <h3>Selecciona</h3>
+          <p>Marca con el check azul las que te interesen. Se guardan en tu selección.</p>
+        </article>
+        <article class="paso">
+          <span class="paso-num">3</span>
+          <h3>Pide tu cotización</h3>
+          <p>Envía tu selección por WhatsApp y te confirmamos disponibilidad al instante.</p>
+        </article>
+      </div>
+
+      <div class="inicio-stats" id="inicioStats">
+        <div><strong id="statTotalHome">0</strong><span>fragancias</span></div>
+        <div><strong id="statCategoriasHome">0</strong><span>categorías</span></div>
+        <div><strong>24/7</strong><span>atención</span></div>
+      </div>
+
+      <div class="inicio-destacadas">
+        <div class="inicio-destacadas-head">
+          <h2>Las más pedidas</h2>
+          <button class="btn-accion" id="btnVerTodas" type="button">Ver todas →</button>
+        </div>
+        <div class="grid grid-destacadas" id="gridDestacadas"></div>
+      </div>
+    </section>
+
+    <!-- ============ VISTA CATÁLOGO ============ -->
+    <section class="vista" id="vistaCatalogo" hidden>
+      <div class="hero">
+        <p class="hero-eyebrow">Catálogo</p>
+        <h1 class="hero-titulo hero-titulo-cat">Fragancias</h1>
+        <p id="heroSub">Catálogo de fragancias listo para explorar.</p>
+      </div>
+
+      <div class="fila-descarga">
+        <button class="btn-accion" id="btnDescargarPDF" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Descargar catálogo (PDF)</span>
+        </button>
+        <span class="nota-descarga" id="notaDescarga">Se descarga lo que ves filtrado.</span>
+      </div>
     </section>
 
     <section class="filtros" aria-label="Filtros">
@@ -162,6 +228,7 @@
   <footer class="pie">
     <p class="pie-marca">Perfumare · perfumería</p>
     <p class="pie-nota">el aroma que cuenta tu historia</p>
+    <button class="pie-descargar" id="btnDescargarPie" type="button">Descargar catálogo (PDF)</button>
   </footer>
 
   <!-- ===== Modal detalle producto ===== -->
@@ -235,6 +302,9 @@
 
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Área de impresión (solo visible al imprimir/PDF) -->
+  <div id="printArea" aria-hidden="true"></div>
 
   <!-- SheetJS para leer Excel (CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>

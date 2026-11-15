@@ -403,11 +403,181 @@ button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 
 /* ============================ Layout / Hero ============================ */
 
+/* --- Navegación de vistas (Inicio / Catálogo) --- */
+.nav-vistas {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 999px;
+  background: var(--bg-tarjeta);
+  flex: none;
+}
+
+.nav-pill {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta-suave);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: background var(--trans), color var(--trans);
+}
+
+.nav-pill:hover { color: var(--acento); }
+
+.nav-pill.activo { background: var(--acento); color: #fff; }
+
+@media (max-width: 900px) {
+  .nav-vistas { display: none; }
+}
+
 .layout {
   max-width: 1240px;
   margin: 0 auto;
   padding: clamp(22px, 4vw, 44px) clamp(14px, 4vw, 32px) 60px;
 }
+
+/* --- Vista inicio (principal) --- */
+.hero-home { padding: clamp(18px, 5vw, 54px) 0 clamp(24px, 4vw, 40px); }
+
+.hero-home .hero-sub { margin: 0 auto 26px; max-width: 560px; color: var(--tinta-suave); font-size: 1.02rem; line-height: 1.6; }
+
+.hero-cta {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn-grande { padding: 13px 26px; font-size: 1rem; }
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--borde-fuerte);
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.btn-ghost:hover { border-color: var(--acento); color: var(--acento); transform: translateY(-1px); }
+
+.pasos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 26px 0 8px;
+}
+
+.paso {
+  background: var(--bg-tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 20px 18px;
+  text-align: left;
+}
+
+.paso-num {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--acento-suave);
+  color: var(--acento-oscuro);
+  font-weight: 800;
+  font-size: 0.95rem;
+  margin-bottom: 10px;
+}
+
+.paso h3 { margin: 0 0 6px; font-family: var(--font-titulo); font-size: 1.08rem; }
+.paso p { margin: 0; font-size: 0.86rem; color: var(--tinta-suave); line-height: 1.55; }
+
+.inicio-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  max-width: 640px;
+  margin: 22px auto 6px;
+}
+
+.inicio-stats > div {
+  background: var(--acento-suave);
+  border-radius: var(--radio);
+  padding: 16px 12px;
+  text-align: center;
+}
+
+.inicio-stats strong {
+  display: block;
+  font-family: var(--font-titulo);
+  font-size: 1.6rem;
+  color: var(--acento-oscuro);
+}
+
+.inicio-stats span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--tinta-suave);
+}
+
+.inicio-destacadas { margin-top: 30px; }
+
+.inicio-destacadas-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.inicio-destacadas-head h2 { margin: 0; font-family: var(--font-titulo); font-size: 1.3rem; }
+
+.btn-accion {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: none;
+  color: var(--acento);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 6px 2px;
+}
+
+.btn-accion:hover { color: var(--acento-oscuro); text-decoration: underline; }
+.btn-accion .icon { width: 16px; height: 16px; }
+
+.grid-destacadas { margin-bottom: 10px; }
+
+/* --- Fila de descarga (vista catálogo) --- */
+.fila-descarga {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.nota-descarga { font-size: 0.78rem; color: var(--tinta-faint); }
+
+.hero-titulo-cat { font-size: clamp(2rem, 5vw, 3rem); }
+
+.pie-descargar {
+  margin-top: 10px;
+  border: none;
+  background: none;
+  color: var(--tinta-suave);
+  font-family: inherit;
+  font-size: 0.8rem;
+  text-decoration: underline;
+}
+
+.pie-descargar:hover { color: var(--acento); }
 
 .hero { text-align: center; padding: clamp(10px, 3vw, 26px) 0 clamp(18px, 3vw, 30px); }
 
@@ -562,6 +732,8 @@ button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
   box-shadow: var(--sombra);
   transition: transform var(--trans), box-shadow var(--trans), border-color var(--trans), background var(--trans);
   animation: aparecer 0.4s cubic-bezier(0.32, 0.72, 0, 1) both;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 360px;
 }
 
 @keyframes aparecer {
@@ -579,20 +751,15 @@ button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .tarjeta.seleccionada {
   background: var(--azul-claro);
   border-color: var(--acento);
-  box-shadow: 0 2px 6px rgba(79, 125, 240, 0.15), 0 14px 36px rgba(79, 125, 240, 0.25);
+  box-shadow: 0 1px 4px rgba(79, 125, 240, 0.12);
 }
 
 .tarjeta.seleccionada .tarjeta-cuerpo { background: transparent; }
 
-.tarjeta.seleccionada:hover { transform: translateY(-4px) scale(1.01); }
+.tarjeta.seleccionada:hover { border-color: var(--acento); }
 
 /* Animación "pop" al marcar (estilo macOS dock) */
-@keyframes pop-seleccion {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.04) rotate(0.4deg); }
-  65% { transform: scale(0.98) rotate(-0.3deg); }
-  100% { transform: scale(1); }
-}
+@keyframes pop-seleccion { } /* desactivado (fluididad) */
 
 .tarjeta.pop { animation: pop-seleccion 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
@@ -660,13 +827,7 @@ button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .tarjeta-check.marcado svg { opacity: 1; transform: scale(1); }
 
 /* Rebote elástico al marcar/desmarcar (estilo iconos macOS) */
-@keyframes rebote-check {
-  0% { transform: scale(1); }
-  30% { transform: scale(1.35, 0.75); }
-  55% { transform: scale(0.8, 1.25); }
-  75% { transform: scale(1.12, 0.92); }
-  100% { transform: scale(1); }
-}
+@keyframes rebote-check { } /* desactivado (fluididad) */
 
 .tarjeta-check.saltando { animation: rebote-check 0.48s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
@@ -978,19 +1139,10 @@ button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
   animation: onda-punto 0.65s ease-out;
 }
 
-@keyframes onda-punto {
-  from { transform: scale(0.5); opacity: 1; }
-  to { transform: scale(1.6); opacity: 0; }
-}
+@keyframes onda-punto { } /* desactivado (fluididad) */
 
 /* Salto del badge del carrito al recibir */
-@keyframes salto-badge {
-  0% { transform: scale(1); }
-  30% { transform: scale(1.5); }
-  55% { transform: scale(0.85); }
-  75% { transform: scale(1.18); }
-  100% { transform: scale(1); }
-}
+@keyframes salto-badge { } /* desactivado (fluididad) */
 
 .carrito-badge.saltando { animation: salto-badge 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
@@ -1055,6 +1207,72 @@ button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ============================ Impresión / PDF del catálogo ============================ */
+
+#printArea { display: none; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+
+  body { background: #fff !important; }
+
+  .topbar, .nav-vistas, .drawer, .drawer-backdrop, .filtros, .fila-descarga,
+  .ayuda-interaccion, .pie, .btn-flotante-carrito, .toast, .cargando,
+  .modal-backdrop, .hero, #vistaInicio, #gridProductos, .resultado-info,
+  .sin-resultados, .estado-vacio { display: none !important; }
+
+  #vistaCatalogo { display: block !important; }
+  #printArea { display: block !important; }
+
+  .layout { max-width: none; padding: 0; }
+
+  .print-head { text-align: center; margin-bottom: 10px; }
+
+  .print-head h1 {
+    font-family: var(--font-titulo);
+    font-size: 20pt;
+    margin: 0 0 2px;
+    letter-spacing: 0.06em;
+  }
+
+  .print-head p { margin: 0; font-size: 9pt; color: #444; }
+
+  table.print-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5pt;
+  }
+
+  table.print-tabla th {
+    text-align: left;
+    border-bottom: 1.5pt solid #17233c;
+    padding: 5px 6px;
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  table.print-tabla td {
+    border-bottom: 0.5pt solid #ccd4e4;
+    padding: 5px 6px;
+    vertical-align: top;
+  }
+
+  table.print-tabla tr { break-inside: avoid; }
+
+  .print-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .print-precio { font-weight: 700; color: #17233c; }
+
+  .print-marca-agua {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8pt;
+    color: #667;
+    margin-top: 8px;
   }
 }
 

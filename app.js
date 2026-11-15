@@ -42,6 +42,19 @@
     drawer: $("drawer"),
     drawerBackdrop: $("drawerBackdrop"),
     btnCerrarDrawer: $("btnCerrarDrawer"),
+    // Vistas
+    vistaInicio: $("vistaInicio"),
+    vistaCatalogo: $("vistaCatalogo"),
+    btnIrCatalogo: $("btnIrCatalogo"),
+    btnVerTodas: $("btnVerTodas"),
+    statTotalHome: $("statTotalHome"),
+    statCategoriasHome: $("statCategoriasHome"),
+    heroSubHome: $("heroSubHome"),
+    gridDestacadas: $("gridDestacadas"),
+    btnDescargarPDF: $("btnDescargarPDF"),
+    btnDescargarPie: $("btnDescargarPie"),
+    notaDescarga: $("notaDescarga"),
+    printArea: $("printArea"),
     inputBusqueda: $("inputBusqueda"),
     btnLimpiarBusqueda: $("btnLimpiarBusqueda"),
     chkPrecios: $("chkPrecios"),
@@ -98,6 +111,7 @@
   };
 
   let temporizadorToast = null;
+  let vistaActual = "inicio";
 
   function toast(mensaje, esError = false) {
     elementos.toast.textContent = mensaje;
@@ -286,7 +300,10 @@
         throw new Error("La librería de Excel no cargó. Revisa tu conexión.");
       }
       if (!nuevos.length) throw new Error("No encontré filas válidas (columna «nombre»).");
-      productos = nuevos;
+      // FIX Milena: la vista inicial muestra SOLO productos con precio definido
+      // (catálogo mayorista clm_catalogos_tienda — los últimos que se trabajan)
+      const conPrecio = nuevos.filter((p) => Number.isFinite(p.precio) && p.precio > 0);
+      productos = conPrecio.length ? conPrecio : nuevos;
       guardarDatos();
       categoriaActiva = "todas";
       renderizarTodo();
@@ -573,18 +590,9 @@
 
   /* ---------------- Selección con animación macOS ---------------- */
 
-  // Hace saltar el check (rebote elástico) y el pop de la tarjeta
+  // FIX fluido: sin pop ni rebotes — solo el resalte azul de la clase "seleccionada"
   function animarSeleccion(art, check) {
-    check.classList.remove("saltando");
-    art.classList.remove("pop");
-    void check.offsetWidth; // reinicia animaciones
-    void art.offsetWidth;
-    check.classList.add("saltando");
-    art.classList.add("pop");
-    setTimeout(() => {
-      check.classList.remove("saltando");
-      art.classList.remove("pop");
-    }, 520);
+    // intencionalmente vacío: la retroalimentación visual es el resalte azul
   }
 
   // Punto azul que vuela desde el check hasta el botón del carrito
@@ -745,7 +753,7 @@
       check.classList.add("marcado");
       check.setAttribute("aria-checked", "true");
       animarSeleccion(art, check);
-      volarAlCarrito(check);
+      /* volarAlCarrito desactivado: fluidez — solo resalte azul */
     }
     actualizarBotonModal(p);
   }
@@ -770,10 +778,43 @@
     if (!hayPrecios && elementos.selOrden.value.startsWith("precio-")) elementos.selOrden.value = "relevante";
   }
 
+  /* ---------------- Render del grid (progresivo: lotes + observer) ---------------- */
+
+  const LOTE_TARJETAS = 48;
+  let observerLotes = null;
+  let listaActual = [];
+
+  function adjuntarCentinela(lista, desde) {
+    if (desde >= lista.length) return;
+    const centinela = document.createElement("div");
+    centinela.className = "grid-centinela";
+    elementos.grid.appendChild(centinela);
+    observerLotes.observe(centinela);
+  }
+
+  function agregarLote(lista, desde) {
+    const fin = Math.min(desde + LOTE_TARJETAS, lista.length);
+    const frag = document.createDocumentFragment();
+    for (let i = desde; i < fin; i++) frag.appendChild(tarjetaProducto(lista[i], i - desde));
+    elementos.grid.appendChild(frag);
+    if (fin < lista.length) adjuntarCentinela(lista, fin);
+  }
+
   function renderizarGrid() {
     const lista = productosFiltrados();
+    listaActual = lista;
+    if (observerLotes) observerLotes.disconnect();
+    observerLotes = new IntersectionObserver((entradas) => {
+      for (const e of entradas) {
+        if (!e.isIntersecting) continue;
+        observerLotes.unobserve(e.target);
+        e.target.remove();
+        agregarLote(listaActual, elementos.grid.children.length);
+      }
+    }, { rootMargin: "600px" });
+
     elementos.grid.replaceChildren();
-    lista.forEach((p, i) => elementos.grid.appendChild(tarjetaProducto(p, i)));
+    agregarLote(lista, 0);
 
     const hayDatos = productos.length > 0;
     elementos.estadoVacio.hidden = hayDatos;
@@ -1086,6 +1127,89 @@
     window.open(url, "_blank");
   }
 
+  /* ---------------- Vistas (inicio / catálogo) ---------------- */
+
+  function mostrarVista(v, empujarHash = true) {
+    vistaActual = v === "catalogo" ? "catalogo" : "inicio";
+    elementos.vistaInicio.hidden = vistaActual !== "inicio";
+    elementos.vistaCatalogo.hidden = vistaActual !== "catalogo";
+    document.querySelectorAll(".nav-pill").forEach((b) =>
+      b.classList.toggle("activo", b.dataset.vista === vistaActual)
+    );
+    if (empujarHash && location.hash !== `#${vistaActual}`) {
+      history.replaceState(null, "", `#${vistaActual}`);
+    }
+    if (vistaActual === "catalogo") {
+      // solo al entrar: primera tanda ya está renderizada
+      elementos.inputBusqueda.focus({ preventScroll: true });
+    }
+  }
+
+  function renderizarDestacadas() {
+    // 8 primeras con foto, o las que haya
+    const conFoto = productos.filter((p) => fotosProducto(p).length);
+    const lista = (conFoto.length >= 8 ? conFoto : productos).slice(0, 8);
+    elementos.gridDestacadas.replaceChildren();
+    lista.forEach((p, i) => elementos.gridDestacadas.appendChild(tarjetaProducto(p, i)));
+  }
+
+  function renderizarInicio() {
+    const categorias = new Set(productos.map((p) => p.categoria).filter(Boolean));
+    elementos.statTotalHome.textContent = productos.length;
+    elementos.statCategoriasHome.textContent = categorias.size;
+    const fecha = new Date().toLocaleDateString("es", { day: "numeric", month: "long" });
+    elementos.heroSubHome.textContent = productos.length
+      ? `${productos.length} fragancias · catálogo actualizado al ${fecha}`
+      : "Fragancias inspiradas en las grandes casas perfumistas.";
+    renderizarDestacadas();
+  }
+
+  /* ---------------- Descarga del catálogo (PDF vía imprimir) ---------------- */
+
+  function construirPrintArea() {
+    const lista = productosFiltrados();
+    const fecha = new Date().toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" });
+    const conPrecio = prefs.mostrarPrecios;
+    const filas = lista.map((p) => {
+      const precio = conPrecio && Number.isFinite(p.precio)
+        ? `${prefs.moneda} ${new Intl.NumberFormat("es-CO").format(p.precio)}`
+        : "A consultar";
+      const stockTxt = p.stock.trim()
+        ? (/^(no|0|sin|false|agotado)/i.test(p.stock.trim()) ? "Agotado" : "Disponible")
+        : "";
+      return `<tr>
+        <td>${escapar(p.nombre)}</td>
+        <td>${escapar(p.categoria)}</td>
+        <td class="print-num print-precio">${precio}</td>
+        <td>${stockTxt}</td>
+      </tr>`;
+    }).join("");
+    elementos.printArea.innerHTML = `
+      <div class="print-head">
+        <h1>Perfumare · Catálogo</h1>
+        <p>${lista.length} fragancias${conPrecio ? "" : " · precios por WhatsApp"} · ${fecha}</p>
+      </div>
+      <table class="print-tabla">
+        <thead><tr><th>Fragancia</th><th>Categoría</th><th class="print-num">Precio</th><th>Stock</th></tr></thead>
+        <tbody>${filas}</tbody>
+      </table>
+      <div class="print-marca-agua">
+        <span>Perfumare · el aroma que cuenta tu historia</span>
+        <span>Pedidos por WhatsApp desde la web</span>
+      </div>`;
+  }
+
+  function descargarCatalogoPDF() {
+    if (!productos.length) return toast("El catálogo está vacío.", true);
+    mostrarVista("catalogo", false);
+    construirPrintArea();
+    elementos.notaDescarga.textContent = "Se abrió el diálogo: elige “Guardar como PDF”.";
+    setTimeout(() => {
+      window.print();
+      elementos.notaDescarga.textContent = "Se descarga lo que ves filtrado.";
+    }, 60);
+  }
+
   /* ---------------- Inicialización ---------------- */
 
   function conectarEventos() {
@@ -1233,6 +1357,22 @@
     elementos.btnCerrarCarrito.addEventListener("click", cerrarCarrito);
     elementos.carritoBackdrop.addEventListener("click", cerrarCarrito);
     elementos.btnEnviarCotizacion.addEventListener("click", enviarCotizacion);
+
+    // Vistas (inicio / catálogo)
+    document.querySelectorAll(".nav-pill").forEach((b) =>
+      b.addEventListener("click", () => mostrarVista(b.dataset.vista))
+    );
+    elementos.btnIrCatalogo.addEventListener("click", () => mostrarVista("catalogo"));
+    elementos.btnVerTodas.addEventListener("click", () => mostrarVista("catalogo"));
+    window.addEventListener("hashchange", () => {
+      const h = location.hash.replace("#", "");
+      if (h === "catalogo" || h === "inicio") mostrarVista(h, false);
+    });
+
+    // Descarga PDF
+    elementos.btnDescargarPDF.addEventListener("click", descargarCatalogoPDF);
+    elementos.btnDescargarPie.addEventListener("click", descargarCatalogoPDF);
+    window.addEventListener("beforeprint", construirPrintArea);
   }
 
   function cargarInicial() {
@@ -1274,5 +1414,8 @@
     cargarInicial();
     renderizarCarrito();
     renderizarTodo();
+    renderizarInicio();
+    const h = location.hash.replace("#", "");
+    mostrarVista(h === "catalogo" ? "catalogo" : "inicio", false);
   });
 })();
