@@ -205,8 +205,12 @@
     const encabezados = filas[0];
     const mapa = encabezados.map(detectarCampo);
 
+    const sinBOM = (f) => f.map((c) => String(c ?? "").replace(/^\uFEFF/, "").trim()).join("\u0001");
+    const claveEncabezados = sinBOM(encabezados);
+
     return filas
       .slice(1)
+      .filter((f) => sinBOM(f) !== claveEncabezados)
       .filter((f) => f.some((c) => String(c ?? "").trim() !== ""))
       .map((f) => {
         const obj = {};
@@ -849,6 +853,7 @@
     elementos.heroSub.textContent = productos.length
       ? `${productos.length} fragancias · catálogo actualizado al ${fecha}`
       : "Catálogo de fragancias listo para explorar.";
+    renderizarInicio();
   }
 
   /* ---------------- Modal detalle ---------------- */
@@ -1037,7 +1042,21 @@
     if (item.cant <= 0) carrito = carrito.filter((i) => claveProducto(i) !== codigo);
     guardarCarrito();
     renderizarCarrito();
-    renderizarGrid();
+    sincronizarTarjetasSeleccion();
+  }
+
+  function sincronizarTarjetasSeleccion() {
+    for (const art of [...elementos.grid.children, ...elementos.gridDestacadas.children]) {
+      const p = productos.find((x) => x.nombre === art.getAttribute("aria-label"));
+      if (!p) continue;
+      const check = art.querySelector(".tarjeta-check");
+      const dentro = estaEnCarrito(p);
+      art.classList.toggle("seleccionada", dentro);
+      if (check) {
+        check.classList.toggle("marcado", dentro);
+        check.setAttribute("aria-checked", String(dentro));
+      }
+    }
   }
 
   function quitarDelCarrito(codigo) {
@@ -1414,7 +1433,6 @@
     cargarInicial();
     renderizarCarrito();
     renderizarTodo();
-    renderizarInicio();
     const h = location.hash.replace("#", "");
     mostrarVista(h === "catalogo" ? "catalogo" : "inicio", false);
   });
