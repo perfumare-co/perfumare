@@ -1094,7 +1094,7 @@
       li.querySelector('[data-accion="mas"]').addEventListener("click", () => cambiarCantidad(clave, 1));
       li.querySelector('[data-accion="quitar"]').addEventListener("click", () => {
         quitarDelCarrito(clave);
-        renderizarGrid();
+        sincronizarTarjetasSeleccion();
       });
       elementos.carritoLista.appendChild(li);
     }
