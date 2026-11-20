@@ -27,7 +27,7 @@
   /** @type {Producto[]} */
   let productos = [];
   let categoriaActiva = "todas";
-  let prefs = { moneda: "$ COP", mostrarPrecios: false };
+  let prefs = { moneda: "$ COP", mostrarPrecios: true };
   let destinoCotizacion = "milena";
   let rol = "invitado"; // "invitado" | "admin"
   /** @type {{codigo: string, nombre: string, precio: number, cant: number}[]} */
